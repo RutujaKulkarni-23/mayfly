@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/rutujakulkarni-23/mayfly-api
-  tag: ""
+  tag: "66a0dfcb0e5d6e7d786acde0395e92c5a9926ff0"
   pullPolicy: IfNotPresent
 
 preview:
