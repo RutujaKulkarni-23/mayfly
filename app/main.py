@@ -39,3 +39,4 @@ def readyz() -> JSONResponse | ReadyOut:
             content={"status": "not_ready", "database": "unreachable"},
         )
     return ReadyOut(status="ready", database="ok")
+# Browser acceptance test
