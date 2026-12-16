@@ -34,6 +34,8 @@ spec:
           image: {{ .Values.postgres.image }}
           ports:
             - containerPort: 5432
+          resources:
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
           env:
             - name: POSTGRES_USER
               valueFrom:

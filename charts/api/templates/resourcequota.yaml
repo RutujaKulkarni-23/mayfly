@@ -1,0 +1,16 @@
+{{- if .Values.resourceQuota.enabled }}
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: preview-quota
+  labels:
+    {{- include "api.labels" . | nindent 4 }}
+spec:
+  hard:
+    requests.cpu: "500m"
+    limits.cpu: "1"
+    requests.memory: "512Mi"
+    limits.memory: "1Gi"
+    pods: "6"
+    persistentvolumeclaims: "1"
+{{- end }}

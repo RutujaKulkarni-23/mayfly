@@ -21,6 +21,8 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - containerPort: 8000
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
           env:
             - name: DATABASE_URL
               valueFrom:

@@ -5,6 +5,14 @@ image:
   tag: "66a0dfcb0e5d6e7d786acde0395e92c5a9926ff0"
   pullPolicy: IfNotPresent
 
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
+
 preview:
   enabled: false
   prNumber: null
@@ -21,6 +29,13 @@ postgres:
   storage: 1Gi
   database: mayfly
   user: mayfly
+  resources:
+    requests:
+      cpu: "150m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
 
 resourceQuota:
   enabled: false
