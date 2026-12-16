@@ -14,8 +14,8 @@ spec:
           tokenRef:
             secretName: mayfly-github-token
             key: token
-        filters:
-          - labelMatch: "^preview$"
+          labels:
+            - preview
         requeueAfterSeconds: 60
   template:
     metadata:
