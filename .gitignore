@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Terraform (never commit state or variable files containing secrets)
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform/
