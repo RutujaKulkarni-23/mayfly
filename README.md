@@ -23,7 +23,7 @@ flowchart TB
     ARGO -->|apply Helm chart| NS["Namespace pr-N<br/>app + PostgreSQL + quota"]
 
     REG -.->|image pull| NS
-    NS --> ING["ingress-nginx<br/>pr-N.127.0.0.1.nip.io"]
+    NS --> ING["ingress-nginx<br/>pr-N.127-0-0-1.sslip.io"]
     ING --> REV["Reviewer"]
 
     PR -->|closed, merged, or label removed| AS
@@ -62,9 +62,9 @@ make up                          # cluster -> terraform bootstrap -> gitops mani
 ```
 Verify the long-lived `demo` environment:
 ```bash
-curl -fsS http://api.127.0.0.1.nip.io/healthz
-curl -fsS http://api.127.0.0.1.nip.io/readyz
-curl -fsS http://api.127.0.0.1.nip.io/api/meta
+curl -fsS http://api.127-0-0-1.sslip.io/healthz
+curl -fsS http://api.127-0-0-1.sslip.io/readyz
+curl -fsS http://api.127-0-0-1.sslip.io/api/meta
 ```
 
 ### 3. Trigger an ephemeral PR preview
@@ -101,7 +101,7 @@ Each preview namespace enforces a `ResourceQuota` (`500m` CPU / `512Mi` memory r
 | `argocd-redis` stalls in `PodInitializing` pulling `public.ecr.aws/.../redis` | `public.ecr.aws` stalled inside Kind, blocking kubelet's serialized pull queue | Switch `argocd-redis` to `redis:7-alpine` (`docker.io`) and restart `containerd` in Kind |
 | Second `mayfly-api` replica crashes with `FATAL: password authentication failed` | Argo CD runs `helm template` without cluster `lookup`, so `randAlphaNum` rotated the DB password | Derive a stable per-namespace password in `secret.yaml` (External Secrets Operator in production) |
 | `ApplicationSet` rejected with `unknown field ...filters[0].labelMatch` | `labels` belongs under `pullRequest.github.labels` in Argo CD CRD | Move `labels: [preview]` under `pullRequest.github` |
-| `pr-<N>.127.0.0.1.nip.io` resolves to `<N>.127.0.0` on some DNS resolvers | `nip.io` / `sslip.io` regex matches `<N>.127.0.0` as four dot-separated octets | Test locally with `curl --resolve pr-<N>.127.0.0.1.nip.io:80:127.0.0.1 ...` |
+| `pr-<N>.127-0-0-1.sslip.io` resolves to `<N>.127.0.0` on some DNS resolvers | `nip.io` / `sslip.io` regex matches `<N>.127.0.0` as four dot-separated octets | Test locally with `curl --resolve pr-<N>.127-0-0-1.sslip.io:80:127.0.0.1 ...` |
 
 ## Known limitations (by design in the MVP)
 

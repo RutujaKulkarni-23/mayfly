@@ -17,7 +17,7 @@ preview:
   enabled: false
   prNumber: null
 
-previewBaseDomain: "127.0.0.1.nip.io"
+previewBaseDomain: "127-0-0-1.sslip.io"
 
 ingress:
   className: nginx

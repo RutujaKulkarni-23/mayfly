@@ -6,3 +6,5 @@ resourceQuota:
 
 image:
   pullPolicy: IfNotPresent
+
+previewBaseDomain: "127-0-0-1.sslip.io"

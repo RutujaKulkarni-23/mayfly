@@ -35,7 +35,7 @@ flowchart TB
     ARGO -->|apply Helm chart| NS["Namespace pr-N<br/>app + PostgreSQL + quota"]
 
     REG -.->|image pull| NS
-    NS --> ING["ingress-nginx<br/>pr-N.127.0.0.1.nip.io"]
+    NS --> ING["ingress-nginx<br/>pr-N.127-0-0-1.sslip.io"]
     ING --> REV["Reviewer"]
 
     PR -->|closed, merged, or label removed| AS
@@ -256,7 +256,7 @@ Keeping this list short is a design goal.
 Each environment needs a distinct hostname and no DNS server is available locally.
 
 Mayfly uses **wildcard DNS resolvers** of the `nip.io` / `sslip.io` family, which resolve any
-hostname containing an embedded IP address back to that address. `pr-42.127.0.0.1.nip.io`
+hostname containing an embedded IP address back to that address. `pr-42.127-0-0-1.sslip.io`
 therefore reaches loopback with no configuration, no `hosts` editing and no DNS server.
 
 The Kind cluster is created with `extraPortMappings` for 80 and 443 so ingress-nginx is

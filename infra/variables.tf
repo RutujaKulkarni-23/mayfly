@@ -7,7 +7,7 @@ variable "github_token" {
 variable "base_domain" {
   description = "Wildcard DNS base domain for preview URLs"
   type        = string
-  default     = "127.0.0.1.nip.io"
+  default     = "127-0-0-1.sslip.io"
 }
 
 variable "kubeconfig_path" {

@@ -33,7 +33,7 @@ the external interfaces Mayfly consumes.
 
 ## 2. Demo application API
 
-**Base URL in a preview:** `http://pr-<number>.127.0.0.1.nip.io`
+**Base URL in a preview:** `http://pr-<number>.127-0-0-1.sslip.io`
 **Base URL locally:** `http://localhost:8000`
 **Content type:** `application/json` throughout
 **Authentication:** none. The MVP runs on loopback only (FR-17 is Won't). Every endpoint is

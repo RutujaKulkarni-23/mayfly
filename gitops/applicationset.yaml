@@ -34,7 +34,7 @@ spec:
             - name: image.tag
               value: "{{.head_sha}}"
             - name: ingress.host
-              value: "pr-{{.number}}.127.0.0.1.nip.io"
+              value: "pr-{{.number}}.127-0-0-1.sslip.io"
             - name: preview.enabled
               value: "true"
             - name: preview.prNumber

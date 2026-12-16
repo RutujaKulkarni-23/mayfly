@@ -64,7 +64,7 @@ jobs:
         with:
           script: |
             const prNumber = context.issue.number;
-            const url = `http://pr-${prNumber}.127.0.0.1.nip.io`;
+            const url = `http://pr-${prNumber}.127-0-0-1.sslip.io`;
             const marker = '<!-- mayfly-preview-url -->';
             const body = [
               marker,
