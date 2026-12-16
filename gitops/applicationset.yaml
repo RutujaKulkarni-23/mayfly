@@ -1,0 +1,50 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: mayfly-previews
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - pullRequest:
+        github:
+          owner: RutujaKulkarni-23
+          repo: mayfly
+          tokenRef:
+            secretName: mayfly-github-token
+            key: token
+        filters:
+          - labelMatch: "^preview$"
+        requeueAfterSeconds: 60
+  template:
+    metadata:
+      name: "preview-pr-{{.number}}"
+    spec:
+      project: previews
+      source:
+        repoURL: https://github.com/RutujaKulkarni-23/mayfly.git
+        targetRevision: "{{.head_sha}}"
+        path: charts/api
+        helm:
+          valueFiles:
+            - values.yaml
+            - values-preview.yaml
+          parameters:
+            - name: image.tag
+              value: "{{.head_sha}}"
+            - name: ingress.host
+              value: "pr-{{.number}}.127.0.0.1.nip.io"
+            - name: preview.enabled
+              value: "true"
+            - name: preview.prNumber
+              value: "{{.number}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "pr-{{.number}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
