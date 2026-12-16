@@ -77,4 +77,4 @@ make test                        # pytest -q
 - **Silent failure on generator token expiry:** If the read-only PAT in `mayfly-github-token` expires, existing previews keep running while new PRs silently stop generating environments.
 - **Manual orphan cleanup in the MVP:** If Argo CD is down when a PR closes, `scripts/orphans.py` detects orphaned `pr-*` namespaces (`--delete` to remove); automated CronJob cleanup is deferred to week 2.
 
-
+Mayfly preview environment update test - commit 2.
