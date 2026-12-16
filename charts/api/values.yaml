@@ -1,0 +1,26 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/rutujakulkarni-23/mayfly-api
+  tag: ""
+  pullPolicy: IfNotPresent
+
+preview:
+  enabled: false
+  prNumber: null
+
+previewBaseDomain: "127.0.0.1.nip.io"
+
+ingress:
+  className: nginx
+  host: ""
+
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  storage: 1Gi
+  database: mayfly
+  user: mayfly
+
+resourceQuota:
+  enabled: false

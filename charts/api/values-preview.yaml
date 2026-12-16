@@ -1,0 +1,8 @@
+preview:
+  enabled: true
+
+resourceQuota:
+  enabled: true
+
+image:
+  pullPolicy: IfNotPresent
