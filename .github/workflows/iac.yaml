@@ -1,0 +1,40 @@
+name: IaC & Helm
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "charts/**"
+      - ".github/workflows/iac.yaml"
+  pull_request:
+    paths:
+      - "infra/**"
+      - "charts/**"
+      - ".github/workflows/iac.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint and template Helm chart
+        run: |
+          helm lint ./charts/api
+          helm template api ./charts/api > /dev/null
+          helm template api ./charts/api -f charts/api/values.yaml -f charts/api/values-preview.yaml --set preview.prNumber=42 > /dev/null
+
+      - name: Run Checkov on infra/
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra
+          framework: terraform
+          soft_fail: false
