@@ -28,6 +28,12 @@ spec:
           env:
             - name: MAYFLY_REPO
               value: {{ .Values.env.repo | quote }}
+            - name: MAYFLY_GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mayfly-github-token
+                  key: token
+                  optional: true
           readinessProbe:
             httpGet:
               path: /healthz
