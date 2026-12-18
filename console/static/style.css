@@ -5,7 +5,7 @@
 --bad:#C9524A;--bad-bg:#FAEBEA;--mute:#6B89A9;--mute-bg:#F1F4F7;
 --r:14px;--shadow:0 1px 2px rgba(38,52,69,.04),0 10px 30px -14px rgba(107,137,169,.30)}
 *{box-sizing:border-box}
-body{margin:0;background:#FEEADF;min-height:100vh;color:var(--ink);
+body{margin:0;background:#fff;min-height:100vh;color:var(--ink);
 font:15px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 -webkit-font-smoothing:antialiased;padding:28px 20px 64px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
