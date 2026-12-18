@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="refresh" content="30" />
+  <title>Mayfly Console</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16.png" />
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <div class="brand">
+          <div class="mark">
+            <img src="/static/img/mayfly-mark.png" alt="Mayfly" width="40" height="40" />
+          </div>
+          <div>
+            <h1>Mayfly Console</h1>
+            <p class="sub">Read-only live projection of Kubernetes and GitHub state. Stores nothing. Auto-refreshes every 30s.</p>
+          </div>
+        </div>
+        {% if data %}
+        <div class="meta">
+          Repo <code>{{ data.repo }}</code><br />
+          Fetched <code>{{ data.fetched_at.strftime("%Y-%m-%d %H:%M:%S UTC") }}</code>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="bar">
+        <div class="pills" role="group" aria-label="Filter environments">
+          <a href="/?filter=all" class="pill" aria-pressed="{{ 'true' if filter == 'all' else 'false' }}">All</a>
+          <a href="/?filter=healthy" class="pill" aria-pressed="{{ 'true' if filter == 'healthy' else 'false' }}">Healthy</a>
+          <a href="/?filter=orphaned" class="pill" aria-pressed="{{ 'true' if filter == 'orphaned' else 'false' }}">Orphaned</a>
+        </div>
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input type="search" id="q" placeholder="Search namespace, PR, author…" aria-label="Search environments" />
+        </div>
+      </div>
+
+      {% if error_source %}
+      <div class="state" role="alert">
+        <div class="ring" style="background:var(--bad-bg)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2504B" stroke-width="1.7"
+               stroke-linecap="round"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+        <h3>Could not reach {{ error_source }}</h3>
+        <p>{{ error_detail }} Nothing is shown in place of the missing columns.</p>
+      </div>
+      {% elif data %}
+        {% if data.environments %}
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Namespace</th>
+                <th>Age</th>
+                <th>Pods</th>
+                <th>Sync / Health</th>
+                <th>Quota</th>
+                <th>Preview URL</th>
+                <th>Commit</th>
+                <th>Pull request</th>
+                <th>Orphan</th>
+              </tr>
+            </thead>
+            <tbody id="tb">
+              {% for env in data.environments %}
+              <tr class="row" data-t="{{ (env.namespace ~ ' #' ~ env.pr_number ~ ' ' ~ env.pr_title ~ ' ' ~ env.pr_author ~ ' ' ~ env.pr_state)|lower }}">
+                <td class="ns">{{ env.namespace }}</td>
+                <td class="age">{{ env.age }}</td>
+                <td>
+                  {% if env.pods_total > 0 and env.pods_ready == env.pods_total %}
+                    {% set pod_cls = "b-ok" %}
+                  {% elif env.pods_ready == 0 %}
+                    {% set pod_cls = "b-bad" %}
+                  {% else %}
+                    {% set pod_cls = "b-warn" %}
+                  {% endif %}
+                  <span class="badge {{ pod_cls }}"><span class="dot"></span>{{ env.pods_ready }} / {{ env.pods_total }}</span>
+                </td>
+                <td>
+                  {% if env.sync_status == 'Synced' and env.health_status == 'Healthy' %}
+                    {% set sh_cls = "b-ok" %}
+                  {% elif env.health_status in ['Degraded', 'Missing', 'Unknown'] or env.sync_status == 'Unknown' or not env.sync_status or not env.health_status %}
+                    {% set sh_cls = "b-bad" %}
+                  {% else %}
+                    {% set sh_cls = "b-warn" %}
+                  {% endif %}
+                  <span class="badge {{ sh_cls }}"><span class="dot"></span>{{ env.sync_status or 'Unknown' }} · {{ env.health_status or 'Unknown' }}</span>
+                </td>
+                <td class="quota">
+                  {% if env.quota_summary %}
+                    {% set parts = env.quota_summary.split(', ') %}
+                    {% set mem_part = parts[0] if parts|length > 0 else '' %}
+                    {% set rest_parts = parts[1:] %}
+                    {% set pct = namespace(val=0) %}
+                    {% if mem_part.startswith('mem ') and '/' in mem_part %}
+                      {% set nums = mem_part[4:].split('/') %}
+                      {% set u_str = nums[0]|replace('Mi', '')|replace('Gi', '') %}
+                      {% set h_str = nums[1]|replace('Mi', '')|replace('Gi', '') %}
+                      {% if u_str.isdigit() and h_str.isdigit() and h_str|int > 0 %}
+                        {% set u_val = (u_str|int * 1024) if 'Gi' in nums[0] else u_str|int %}
+                        {% set h_val = (h_str|int * 1024) if 'Gi' in nums[1] else h_str|int %}
+                        {% set pct.val = ((u_val * 100) // h_val) %}
+                      {% endif %}
+                    {% endif %}
+                    {{ mem_part | replace('/', ' / ') }}
+                    <div class="meter{% if pct.val >= 100 %} hot{% endif %}"><i style="width:{{ [pct.val, 100]|min }}%"></i></div>
+                    {% if rest_parts %}{{ rest_parts | join(' · ') | replace('/', ' / ') }}{% endif %}
+                  {% else %}
+                    <span class="dash">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if env.preview_url %}
+                  <a class="url" href="{{ env.preview_url }}" target="_blank" rel="noopener">{{ env.preview_url | replace('http://', '') | replace('https://', '') }}</a>
+                  {% else %}
+                  <span class="dash">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if env.commit %}
+                  <span class="sha">{{ env.commit }}</span>
+                  {% else %}
+                  <span class="dash">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if env.pr_url %}
+                  <a class="pr-n" href="{{ env.pr_url }}" target="_blank" rel="noopener">#{{ env.pr_number }}</a>
+                  {% else %}
+                  <span class="pr-n">#{{ env.pr_number }}</span>
+                  {% endif %}
+                  <span class="pr-t">{{ env.pr_title }}</span>
+                  <span class="pr-m">@{{ env.pr_author }} · {{ env.pr_state }}</span>
+                </td>
+                <td>
+                  {% if env.orphan %}
+                  <span class="badge b-bad"><span class="dot"></span>Yes</span>
+                  {% else %}
+                  <span class="badge b-mute"><span class="dot"></span>No</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="state">
+          <div class="ring" style="background:#F4F8FB">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B89A9" stroke-width="1.7"
+                 stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h9"/></svg>
+          </div>
+          {% if filter == 'all' %}
+          <h3>No preview environments</h3>
+          <p>No namespace matching <b>pr-*</b> exists right now. Label an open pull request <b>preview</b> and one appears within 60 seconds.</p>
+          {% else %}
+          <h3>No {{ filter }} preview environments</h3>
+          <p>No namespace matching <b>pr-*</b> currently matches the <b>{{ filter }}</b> filter.</p>
+          {% endif %}
+        </div>
+        {% endif %}
+      {% endif %}
+
+      <div class="foot">
+        <span>Orphan = namespace exists, pull request is closed. Clean up with <kbd>python scripts/orphans.py --delete</kbd></span>
+        <span id="count">
+          {% if data %}{{ data.environments|length }} {{ 'environment' if data.environments|length == 1 else 'environments' }}{% else %}0 environments{% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const tb = document.getElementById('tb'), q = document.getElementById('q'), cnt = document.getElementById('count');
+  if (tb && q && cnt) {
+    q.oninput = () => {
+      const s = q.value.trim().toLowerCase();
+      let n = 0;
+      for (const r of tb.rows) {
+        const show = !s || r.dataset.t.includes(s);
+        r.style.display = show ? '' : 'none';
+        if (show) n++;
+      }
+      cnt.textContent = n + (n === 1 ? ' environment' : ' environments');
+    };
+  }
+  </script>
+</body>
+</html>

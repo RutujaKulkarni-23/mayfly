@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="console/static/img/mayfly-logo.png" alt="Mayfly" width="420">
+</p>
+
 # Mayfly
 
 Mayfly is a GitOps-driven platform that gives every eligible GitHub pull request its own isolated, short-lived Kubernetes environment with a unique URL, and removes that environment automatically when the pull request closes.
@@ -34,6 +38,8 @@ flowchart TB
     TF -.->|installs once| ING
     SCRIPT["Orphan detector"] -.->|reports, MVP| NS
 ```
+
+The read-only web console (`console/`, reachable at `http://mayfly.<PREVIEW_BASE_DOMAIN>`) reads live cluster and GitHub state on every request and stores nothing.
 
 ## Quickstart (from `git clone` to working preview)
 

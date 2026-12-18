@@ -59,7 +59,18 @@ mayfly/
 ├── requirements.txt
 ├── requirements-dev.txt
 │
+├── console/                           read-only live web console (FastAPI + Jinja2)
+│   ├── main.py                        FastAPI app, / and /api/environments
+│   ├── k8s.py                         read-only Kubernetes client
+│   ├── github.py                      read-only GitHub client
+│   ├── models.py                      Pydantic response models
+│   ├── templates/index.html           server-rendered table
+│   ├── static/style.css               plain CSS
+│   ├── requirements.txt
+│   └── Dockerfile
+│
 ├── charts/
+│   ├── console/                       read-only console chart + least-privilege RBAC
 │   └── api/
 │       ├── Chart.yaml
 │       ├── values.yaml                long-lived defaults
@@ -107,7 +118,8 @@ mayfly/
         ├── 0005-platform-stores-no-state.md
         ├── 0006-image-tag-is-commit-sha.md
         ├── 0007-postgres-per-preview.md
-        └── 0008-terraform-bootstraps-locally.md
+        ├── 0008-terraform-bootstraps-locally.md
+        └── 0009-read-only-console.md
 ```
 
 ---
@@ -119,7 +131,8 @@ mayfly/
 | `app/` | The demo application | What runs inside an environment? |
 | `migrations/` | Alembic revisions and fixtures | How does the schema get there? |
 | `tests/` | Application tests | Does the application work? |
-| `charts/` | Helm chart | What objects make up one environment? |
+| `console/` | Read-only web console | What is the live Kubernetes + GitHub state of all previews? |
+| `charts/` | Helm charts | What objects make up one environment or the console? |
 | `gitops/` | Argo CD manifests | When is an environment created or destroyed? |
 | `infra/` | Terraform | What must exist in the cluster before any environment can? |
 | `scripts/` | Operational tools | What do I run when something is wrong? |

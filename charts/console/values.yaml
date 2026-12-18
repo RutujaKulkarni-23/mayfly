@@ -1,0 +1,29 @@
+replicaCount: 1
+
+image:
+  repository: mayfly-console
+  tag: dev
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: mayfly-console
+
+service:
+  port: 80
+  targetPort: 8000
+
+ingress:
+  enabled: true
+  className: nginx
+  host: mayfly.127-0-0-1.sslip.io
+
+env:
+  repo: RutujaKulkarni-23/mayfly
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi

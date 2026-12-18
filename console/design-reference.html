@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!-- DESIGN REFERENCE ONLY. The rows below are illustrative, not real environments. Never served by the console. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayfly Console — Peachy Sunrise restyle</title>
+<meta name="claude:search" content="A visual restyle of the Mayfly Console, a read-only table listing ephemeral Kubernetes preview environments joined to their GitHub pull requests. Uses a peach, coral, pink and slate-blue brand palette for the page chrome, with a separate green, amber and red palette reserved for status so healthy and failed environments stay distinguishable. Shows filter pills, a data table with status badges and quota meters, plus empty and error states. A developer platform dashboard in the style of a clean SaaS ticket list.">
+<style>
+:root{--peach:#FBD3B0;--coral:#F79F79;--pink:#F6A6AE;--sky:#A5CBE3;--slate:#6B89A9;
+--ink:#263445;--muted:#7C8A9A;--surface:#fff;--canvas:#FDF4EC;--line:#F2E4D8;
+--ok:#3E9478;--ok-bg:#E7F2ED;--warn:#C0802F;--warn-bg:#FAF0E0;--bad:#C2504B;--bad-bg:#FAE8E6;
+--r:14px;--shadow:0 1px 2px rgba(38,52,69,.04),0 12px 32px -12px rgba(107,137,169,.22)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(170deg,#FDEFE2 0%,var(--canvas) 38%,#F6F1F4 100%);
+min-height:100vh;color:var(--ink);
+font:15px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+-webkit-font-smoothing:antialiased;padding:28px 20px 64px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto}
+.note{display:flex;gap:10px;align-items:flex-start;max-width:1180px;margin:0 auto 18px;
+padding:11px 14px;border-radius:12px;background:#fff8f1;border:1px solid var(--peach);
+font-size:13px;color:#7a5a3e}
+.note b{color:#5f432b}
+</style>
+<div class="note"><span>▲</span><div><b>Design mockup.</b> Rows below are illustrative, to show every status state in one view. The shipped console must render only rows it fetched — no sample data, ever, including as a fallback.</div></div>
+
+<div class="wrap">
+
+<style>
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.head{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;justify-content:space-between;
+padding:26px 28px 20px}
+.brand{display:flex;gap:13px;align-items:center}
+.mark{width:40px;height:40px;border-radius:12px;flex:none;
+background:linear-gradient(140deg,var(--peach),var(--coral));display:grid;place-items:center}
+h1{margin:0;font-size:21px;letter-spacing:-.015em}
+.sub{margin:3px 0 0;font-size:13px;color:var(--muted);max-width:52ch}
+.meta{text-align:right;font-size:12px;color:var(--muted);line-height:1.8}
+.meta code{font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--slate);
+background:#F4F8FB;padding:3px 7px;border-radius:6px}
+@media(max-width:720px){.meta{text-align:left}}
+</style>
+<div class="card">
+  <div class="head">
+    <div class="brand">
+      <div class="mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 4v16M12 9c-3-5-8-5-9-2s3 6 9 2zM12 9c3-5 8-5 9-2s-3 6-9 2z"
+                stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Mayfly Console</h1>
+        <p class="sub">Read-only live projection of Kubernetes and GitHub state. Stores nothing. Auto-refreshes every 30s.</p>
+      </div>
+    </div>
+    <div class="meta">
+      Repo <code>RutujaKulkarni-23/mayfly</code><br>
+      Fetched <code>2026-12-17 14:03:54 UTC</code>
+    </div>
+  </div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+padding:0 28px 18px}
+.pills{display:flex;gap:8px}
+.pill{appearance:none;cursor:pointer;font:600 13px/1 inherit;color:var(--slate);
+padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;
+display:flex;align-items:center;gap:7px;transition:.15s}
+.pill:hover{border-color:var(--coral);color:var(--ink)}
+.pill[aria-pressed=true]{background:linear-gradient(140deg,var(--coral),var(--pink));
+border-color:transparent;color:#fff;box-shadow:0 4px 12px -4px rgba(247,159,121,.7)}
+.pill .n{font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(107,137,169,.12)}
+.pill[aria-pressed=true] .n{background:rgba(255,255,255,.26)}
+.search{position:relative}
+.search input{font:14px inherit;color:var(--ink);width:230px;padding:9px 13px 9px 34px;
+border-radius:10px;border:1px solid var(--line);background:#FDFAF7;outline:none}
+.search input:focus{border-color:var(--sky);background:#fff;box-shadow:0 0 0 3px rgba(165,203,227,.3)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+</style>
+  <div class="bar">
+    <div class="pills" role="group" aria-label="Filter environments">
+      <button class="pill" aria-pressed="true"  data-f="all">All <span class="n">5</span></button>
+      <button class="pill" aria-pressed="false" data-f="ok">Healthy <span class="n">2</span></button>
+      <button class="pill" aria-pressed="false" data-f="orphan">Orphaned <span class="n">1</span></button>
+    </div>
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="Search namespace, PR, author…" aria-label="Search environments">
+    </div>
+  </div>
+
+<style>
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:960px}
+th{font:600 10.5px/1 inherit;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+text-align:left;padding:12px 16px;border-top:1px solid var(--line);
+border-bottom:1px solid var(--line);background:#FDF8F3;white-space:nowrap}
+th:first-child,td:first-child{padding-left:28px}
+th:last-child,td:last-child{padding-right:28px}
+td{padding:16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row:hover td{background:#FEFAF6}
+.ns{font:600 13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.age{color:var(--muted);font-size:13px;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 inherit;
+padding:6px 11px;border-radius:999px;white-space:nowrap}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-bad{background:var(--bad-bg);color:var(--bad)}
+.b-mute{background:#F2F5F8;color:var(--slate)}
+.quota{font-size:12.5px;color:var(--muted);min-width:150px}
+.meter{height:5px;border-radius:999px;background:#F2E9E1;margin:5px 0 7px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--slate)}
+.meter.hot i{background:var(--bad)}
+.url{font-size:13px;color:var(--slate);text-decoration:none;border-bottom:1px solid rgba(107,137,169,.35);
+word-break:break-all}
+.url:hover{color:var(--coral);border-color:var(--coral)}
+.sha{font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--slate);
+background:#F2F8FC;padding:5px 8px;border-radius:7px;display:inline-block}
+.pr-n{font-weight:700;color:var(--coral);text-decoration:none}
+.pr-t{display:block;margin:2px 0 3px;font-size:13.5px;max-width:30ch}
+.pr-m{font-size:12px;color:var(--muted)}
+.dash{color:#D8C8BB}
+</style>
+  <div class="scroll">
+  <table>
+    <thead><tr>
+      <th>Namespace</th><th>Age</th><th>Pods</th><th>Sync / Health</th>
+      <th>Quota</th><th>Preview URL</th><th>Commit</th><th>Pull request</th><th>Orphan</th>
+    </tr></thead>
+    <tbody id="tb">
+
+      <tr class="row" data-s="ok" data-t="pr-2 #2 resource quota rutujakulkarni-23">
+        <td class="ns">pr-2</td><td class="age">1d 0h</td>
+        <td><span class="badge b-ok"><span class="dot"></span>2 / 2</span></td>
+        <td><span class="badge b-ok"><span class="dot"></span>Synced · Healthy</span></td>
+        <td class="quota">mem 384Mi / 512Mi<div class="meter"><i style="width:75%"></i></div>cpu 250m / 500m · pods 2/6</td>
+        <td><a class="url" href="#">pr-2.127-0-0-1.sslip.io</a></td>
+        <td><span class="sha">2bce904</span></td>
+        <td><a class="pr-n" href="#">#2</a><span class="pr-t">test: trigger resource quota preview</span>
+            <span class="pr-m">@RutujaKulkarni-23 · open</span></td>
+        <td><span class="badge b-mute">No</span></td>
+      </tr>
+
+      <tr class="row" data-s="ok" data-t="pr-7 #7 orders total rutujakulkarni-23">
+        <td class="ns">pr-7</td><td class="age">3h 12m</td>
+        <td><span class="badge b-ok"><span class="dot"></span>2 / 2</span></td>
+        <td><span class="badge b-ok"><span class="dot"></span>Synced · Healthy</span></td>
+        <td class="quota">mem 352Mi / 512Mi<div class="meter"><i style="width:69%"></i></div>cpu 210m / 500m · pods 2/6</td>
+        <td><a class="url" href="#">pr-7.127-0-0-1.sslip.io</a></td>
+        <td><span class="sha">a91f0c3</span></td>
+        <td><a class="pr-n" href="#">#7</a><span class="pr-t">fix: round order totals to two places</span>
+            <span class="pr-m">@RutujaKulkarni-23 · open</span></td>
+        <td><span class="badge b-mute">No</span></td>
+      </tr>
+
+      <tr class="row" data-s="warn" data-t="pr-9 #9 seed fixtures">
+        <td class="ns">pr-9</td><td class="age">6m</td>
+        <td><span class="badge b-warn"><span class="dot"></span>1 / 2</span></td>
+        <td><span class="badge b-warn"><span class="dot"></span>Progressing</span></td>
+        <td class="quota">mem 128Mi / 512Mi<div class="meter"><i style="width:25%"></i></div>cpu 60m / 500m · pods 1/6</td>
+        <td><a class="url" href="#">pr-9.127-0-0-1.sslip.io</a></td>
+        <td><span class="sha">7d20ab1</span></td>
+        <td><a class="pr-n" href="#">#9</a><span class="pr-t">feat: seed fixtures on first start</span>
+            <span class="pr-m">@RutujaKulkarni-23 · open</span></td>
+        <td><span class="badge b-mute">No</span></td>
+      </tr>
+
+      <tr class="row" data-s="bad" data-t="pr-11 #11 bump base image">
+        <td class="ns">pr-11</td><td class="age">41m</td>
+        <td><span class="badge b-bad"><span class="dot"></span>0 / 2</span></td>
+        <td><span class="badge b-bad"><span class="dot"></span>Synced · Degraded</span></td>
+        <td class="quota">mem 512Mi / 512Mi<div class="meter hot"><i style="width:100%"></i></div>cpu 480m / 500m · pods 2/6</td>
+        <td><a class="url" href="#">pr-11.127-0-0-1.sslip.io</a></td>
+        <td><span class="sha">c40e7f8</span></td>
+        <td><a class="pr-n" href="#">#11</a><span class="pr-t">chore: bump python base image</span>
+            <span class="pr-m">@RutujaKulkarni-23 · open</span></td>
+        <td><span class="badge b-mute">No</span></td>
+      </tr>
+
+      <tr class="row" data-s="orphan" data-t="pr-4 #4 readme closed orphan">
+        <td class="ns">pr-4</td><td class="age">2d 7h</td>
+        <td><span class="badge b-ok"><span class="dot"></span>2 / 2</span></td>
+        <td><span class="badge b-ok"><span class="dot"></span>Synced · Healthy</span></td>
+        <td class="quota">mem 368Mi / 512Mi<div class="meter"><i style="width:72%"></i></div>cpu 230m / 500m · pods 2/6</td>
+        <td><a class="url" href="#">pr-4.127-0-0-1.sslip.io</a></td>
+        <td><span class="sha">1f88d02</span></td>
+        <td><a class="pr-n" href="#">#4</a><span class="pr-t">docs: tidy the README quickstart</span>
+            <span class="pr-m">@RutujaKulkarni-23 · closed</span></td>
+        <td><span class="badge b-bad"><span class="dot"></span>Yes</span></td>
+      </tr>
+
+    </tbody>
+  </table>
+  </div>
+
+<style>
+.foot{padding:14px 28px 20px;font-size:12px;color:var(--muted);
+border-top:1px solid var(--line);background:#FDFAF7;display:flex;flex-wrap:wrap;gap:12px;
+justify-content:space-between}
+.foot kbd{font:11px/1 ui-monospace,Menlo,monospace;background:#fff;border:1px solid var(--line);
+border-radius:5px;padding:3px 6px;color:var(--slate)}
+</style>
+  <div class="foot">
+    <span>Orphan = namespace exists, pull request is closed. Clean up with <kbd>python scripts/orphans.py --delete</kbd></span>
+    <span id="count">5 environments</span>
+  </div>
+</div>
+
+<style>
+.states{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+@media(max-width:720px){.states{grid-template-columns:1fr}}
+.state{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);
+padding:30px 26px;text-align:center}
+.state .ring{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center}
+.state h3{margin:0 0 5px;font-size:15px}
+.state p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+.lbl{font:600 10.5px/1 inherit;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+margin:26px 0 10px}
+</style>
+<p class="lbl">Required states</p>
+<div class="states">
+  <div class="state">
+    <div class="ring" style="background:#F4F8FB">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B89A9" stroke-width="1.7"
+           stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h9"/></svg></div>
+    <h3>No preview environments</h3>
+    <p>No namespace matching <b>pr-*</b> exists right now. Label an open pull request <b>preview</b> and one appears within 60 seconds.</p>
+  </div>
+  <div class="state">
+    <div class="ring" style="background:var(--bad-bg)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2504B" stroke-width="1.7"
+           stroke-linecap="round"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+    <h3>Could not reach GitHub</h3>
+    <p>Kubernetes responded; the GitHub API returned <b>401</b>. Pull request and orphan columns are unavailable. Nothing is shown in their place.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+const tb=document.getElementById('tb'),q=document.getElementById('q'),cnt=document.getElementById('count');
+let f='all';
+const apply=()=>{const s=q.value.trim().toLowerCase();let n=0;
+  for(const r of tb.rows){const okF=f==='all'||r.dataset.s===f;
+    const okQ=!s||r.dataset.t.includes(s);const show=okF&&okQ;
+    r.style.display=show?'':'none';if(show)n++}
+  cnt.textContent=n+(n===1?' environment':' environments')};
+document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  f=b.dataset.f;apply()});
+q.oninput=apply;
+</script>
+</body>
+</html>
