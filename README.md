@@ -117,8 +117,9 @@ Each preview namespace enforces a `ResourceQuota` (`500m` CPU / `512Mi` memory r
 - **Up to 60 seconds of reconciliation latency:** Polling via `requeueAfterSeconds: 60` avoids inbound webhooks.
 - **Silent failure on generator token expiry:** If `mayfly-github-token` expires, new PRs silently stop generating environments.
 - **Manual orphan cleanup & startup table creation:** `scripts/orphans.py` runs manually (`FR-13a`); tables are created on startup instead of via Alembic (`docs/09` §7 cut order #2).
+- **Brief downtime on preview updates (`maxSurge: 0`):** Each preview's `api` (`500m`) and `postgres-0` (`500m`) pods consume 100% of the `1` CPU `ResourceQuota` limit, so preview Deployments terminate the old `api` pod before starting the new one ([ADR 0010](docs/adr/0010-preview-update-strategy.md)); adding a third concurrent pod (e.g., an Alembic migration hook) will require revisiting the quota.
 
 ## Documentation & ADRs
 
 - Specification pack: [`docs/`](docs/) (`01` and `04` are canonical)
-- Architecture Decision Records: [`docs/adr/`](docs/adr/) (`0001`–`0008`)
+- Architecture Decision Records: [`docs/adr/`](docs/adr/) (`0001`–`0010`)
