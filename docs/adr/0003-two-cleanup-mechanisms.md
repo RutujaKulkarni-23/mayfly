@@ -11,3 +11,11 @@ Maintain two independent cleanup mechanisms that do not share a failure mode: Ar
 ## Consequences
 - Cleanup reliability no longer depends solely on Argo CD being healthy at close time.
 - `scripts/orphans.py` is report-only by default and requires `--delete` to act, preventing accidental deletion.
+
+## Implementation note (2026-12-23)
+The reasoning in this ADR was right, and **neither** cleanup mechanism actually worked initially:
+- Argo CD pruning did not cascade, because the `ApplicationSet` template had no `resources-finalizer.argocd.argoproj.io`, and `prune: true` does not govern `Application` deletion.
+- The namespace was never a tracked resource, because it was created via `CreateNamespace=true`.
+- `scripts/orphans.py` was correct, but had never genuinely been run against a real orphan (`pr-4` remained `Active` from `2026-12-21T10:38:28Z`).
+
+Both defects were fixed in ADR 0011 and re-verified against `kubectl get ns ...` returning `NotFound`.

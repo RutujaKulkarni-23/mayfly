@@ -222,6 +222,13 @@ cases in document 12.
 | AC-10 | The orphan-detection script reports a namespace whose pull request was closed while Argo CD was stopped |
 | AC-11 | The cluster can be deleted and rebuilt from the README alone, and AC-1 to AC-10 still hold |
 
+### Verification record (corrections)
+
+- **AC-7:** Previously recorded `PASS` twice on insufficient evidence ("Application gone"). Actually **FAILED** — PR #4 closed while `ns/pr-4` remained `Active` with running workloads. Now **PASS**, verified by `kubectl get ns pr-7` returning `Error from server (NotFound)` and no stranded PVC.
+- **AC-10:** Previously recorded `PASS` without the delete having been executed (`pr-4` stayed `Active` continuously since `2026-12-21T10:38:28Z`). Actually **FAILED**. Now **PASS**, verified by `kubectl get ns pr-8` returning `Error from server (NotFound)` after `python3 scripts/orphans.py --delete` with both Argo CD controllers scaled to `0`.
+
+*(Plainly: both AC-7 and AC-10 were previously reported as passing without being directly observed.)*
+
 ---
 
 ## 14. Product risks
